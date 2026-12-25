@@ -550,16 +550,12 @@
 
             <div id="pc-page-dashboard" class="pc-page block yj-dashboard-polish">
                 <section id="pcAdminOperationsHub" class="hidden mb-6 rounded-2xl border border-blue-500/20 bg-gradient-to-br from-[#172033] to-[#111827] p-5 shadow-xl relative z-10">
-                    <div class="mb-5 flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
-                        <div>
-                            <p class="text-xs font-black tracking-wide text-blue-300">관리자 업무 홈</p>
-                            <h2 class="mt-1 text-xl font-black text-white">지금 처리할 업무</h2>
-                            <p class="mt-1 text-xs font-bold text-slate-300">미처리·예외 업무를 먼저 확인하세요. 기존 조회 결과를 재사용합니다.</p>
-                        </div>
+                    <div class="yj-work-queue-heading flex items-center justify-between gap-2">
+                        <h2 class="text-lg font-bold text-white">지금 처리할 업무</h2>
                         <span class="w-fit rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-black text-emerald-200">조회 전용 요약</span>
                     </div>
                     <!-- WORK41: 초대코드 미완성 카드는 업무 홈에서 제거(기존 관리 패널 pcAdminInviteCodePanel·함수는 보존). 예외 4카드로 재구성. -->
-                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    <div class="yj-work-queue-grid">
                         <article class="flex flex-col rounded-xl border border-[#334155] bg-[#0f1522]/80 p-4">
                             <div class="flex items-start justify-between gap-2">
                                 <h3 class="text-sm font-black text-white">직원 계정 승인</h3>
@@ -605,7 +601,7 @@
                 <!-- WORK41 B. 운영 현황 — 일반 통계. 상단 처리 카드와 중복되는 지표는 여기서 대표 표시 1회. -->
                 <section id="pcOperationsKpiSummary" class="mb-6 relative z-10">
                     <div class="mb-3 flex items-center justify-between"><h3 class="text-sm font-black text-white">운영 현황</h3><span class="text-[11px] font-bold text-slate-400">조회 범위 기준</span></div>
-                    <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3">
+                    <div class="yj-kpi-strip grid">
                         <div class="bg-[#1e293b] border border-[#334155] rounded-xl p-4 shadow-lg"><p class="text-slate-300 text-xs font-bold mb-1">승인 대기 수주</p><p class="text-2xl font-bold text-amber-300" id="pcKpiPending">0건</p></div>
                         <div class="bg-[#1e293b] border border-[#334155] rounded-xl p-4 shadow-lg"><p class="text-slate-300 text-xs font-bold mb-1">생산 진행</p><p class="text-2xl font-bold text-blue-300" id="pcKpiFactory">0건</p></div>
                         <div class="bg-[#1e293b] border border-[#334155] rounded-xl p-4 shadow-lg"><p class="text-slate-300 text-xs font-bold mb-1">생산 완료</p><p class="text-2xl font-bold text-emerald-300" id="pcHubMetricCompleted">0건</p></div>

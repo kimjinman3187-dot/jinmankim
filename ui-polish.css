@@ -121,13 +121,67 @@ body {
   }
 
   .yj-dashboard-polish #pcAdminOperationsHub {
-    padding: 20px !important;
+    padding: var(--yj-space-4);
+    margin-bottom: var(--yj-space-4);
   }
 
-  .yj-dashboard-polish #pcAdminOperationsHub article {
+  .yj-dashboard-polish .yj-work-queue-heading {
+    margin-bottom: var(--yj-space-3);
+  }
+
+  .yj-dashboard-polish .yj-work-queue-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--yj-space-2);
+  }
+
+  .yj-dashboard-polish .yj-work-queue-grid > article {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto 1fr;
+    gap: var(--yj-space-2);
+    min-width: 0;
+    padding: var(--yj-space-3);
     border-radius: var(--yj-radius-md) !important;
     border-color: var(--yj-border) !important;
     background: var(--yj-surface-subtle) !important;
+  }
+
+  .yj-dashboard-polish .yj-work-queue-grid > article > div {
+    grid-column: 1 / -1;
+  }
+
+  .yj-dashboard-polish .yj-work-queue-grid > article > div:nth-child(2) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--yj-space-2) var(--yj-space-3);
+    margin: 0;
+    padding: 0;
+    background: transparent;
+  }
+
+  .yj-work-queue-grid article > div:nth-child(2) > div,
+  .yj-work-queue-grid article > div:nth-child(2):not(.grid) {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--yj-space-1);
+    background: transparent;
+    padding: 0;
+  }
+
+  .yj-work-queue-grid article > div:nth-child(2) p[id] {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .yj-work-queue-grid article > p {
+    align-self: center;
+    min-height: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
   }
 
   .yj-dashboard-polish #pcAdminOperationsHub article:hover {
@@ -136,21 +190,46 @@ body {
 
   .yj-dashboard-polish #pcAdminOperationsHub button {
     min-height: 40px;
+    width: auto;
+    align-self: end;
+    margin: 0;
     border-radius: var(--yj-radius-sm) !important;
   }
 
-  .yj-dashboard-polish #pcOperationsKpiSummary > div:last-child > div {
-    min-height: 104px;
-    border-radius: var(--yj-radius-md) !important;
-    border-color: var(--yj-border) !important;
-    background: var(--yj-surface) !important;
-    box-shadow: none !important;
+  .yj-dashboard-polish :is(#pcOperationsKpiSummary, #pcOperationsLiveSummary) {
+    margin-bottom: var(--yj-space-4);
+  }
+
+  .yj-dashboard-polish .yj-kpi-strip {
+    grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+    gap: 1px;
+    overflow: hidden;
+    border: 1px solid var(--yj-border);
+    border-radius: var(--yj-radius-md);
+    background: var(--yj-border);
+  }
+
+  .yj-dashboard-polish .yj-kpi-strip > div {
+    min-width: 0;
+    border: 0;
+    border-radius: 0;
+    padding: var(--yj-space-3) var(--yj-space-4);
+    background: var(--yj-surface);
   }
 
   .yj-dashboard-polish #pcOperationsKpiSummary p[id] {
-    margin-top: 8px;
+    margin-top: var(--yj-space-1);
+    font-size: clamp(18px, 1.6vw, 24px);
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.025em;
+    overflow-wrap: anywhere;
+  }
+
+  .yj-dashboard-polish #pcOperationsLiveSummary > article {
+    padding: var(--yj-space-4);
+  }
+
+  .yj-dashboard-polish #pcOperationsLiveSummary > article > div:first-child {
+    flex-wrap: wrap;
   }
 
   .yj-dashboard-polish .shadow-lg,
@@ -219,12 +298,9 @@ body {
 
 @media (min-width: 769px) and (max-width: 1199px) {
 
-  .yj-dashboard-polish #pcAdminOperationsHub .xl\:grid-cols-4 {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  }
-
-  .yj-dashboard-polish #pcOperationsKpiSummary .xl\:grid-cols-5 {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  .yj-dashboard-polish .yj-work-queue-grid > article > p,
+  .yj-dashboard-polish .yj-work-queue-grid > article > button {
+    grid-column: 1 / -1;
   }
 
   .yj-dashboard-polish > .grid:has(canvas) {
