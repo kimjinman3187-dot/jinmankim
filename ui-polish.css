@@ -1,0 +1,372 @@
+:root {
+  --yj-background: #10151e;
+  --yj-surface: #192330;
+  --yj-surface-elevated: #202c3a;
+  --yj-surface-subtle: #141d28;
+  --yj-border: #293747;
+  --yj-border-strong: #3c4c5f;
+  --yj-accent: #38bdf8;
+  --yj-accent-strong: #0ea5e9;
+  --yj-text-primary: #f1f5f9;
+  --yj-text-secondary: #aebed0;
+  --yj-text-muted: #94a3b8;
+  --yj-success: #34d399;
+  --yj-warning: #fbbf24;
+  --yj-danger: #f87171;
+  --yj-radius-sm: 6px;
+  --yj-radius-md: 8px;
+  --yj-radius-lg: 12px;
+  --yj-space-1: 4px;
+  --yj-space-2: 8px;
+  --yj-space-3: 12px;
+  --yj-space-4: 16px;
+  --yj-space-6: 24px;
+  --yj-space-8: 32px;
+  --yj-shadow-elevated: 0 16px 36px rgba(0, 0, 0, 0.22);
+  --yj-focus-ring: 0 0 0 3px rgba(56, 189, 248, 0.28);
+}
+
+body {
+  font-family: "Pretendard", "Noto Sans KR", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+:where(button, a, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--yj-accent) !important;
+  outline-offset: 2px;
+}
+
+@media (min-width: 769px) {
+  #appPC {
+    background: var(--yj-background) !important;
+    color: var(--yj-text-primary);
+  }
+
+  #appPC > aside {
+    width: 220px !important;
+    background: #0d141d !important;
+    border-color: var(--yj-border) !important;
+  }
+
+  #appPC > aside > div:first-child {
+    height: 60px !important;
+    border-color: var(--yj-border) !important;
+  }
+
+  #pcNav {
+    gap: 4px !important;
+    padding: 16px 12px !important;
+  }
+
+  #pcNav .pc-tab-btn {
+    min-height: 40px;
+    border: 1px solid transparent;
+    border-radius: var(--yj-radius-md) !important;
+    padding: 10px 12px !important;
+    color: var(--yj-text-muted);
+    letter-spacing: 0 !important;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  }
+
+  #pcNav .pc-tab-btn:hover {
+    background: rgba(255, 255, 255, 0.035) !important;
+    border-color: rgba(174, 190, 208, 0.12);
+    color: var(--yj-text-primary) !important;
+  }
+
+  #pcNav .pc-tab-btn.bg-\[\#1e293b\] {
+    background: rgba(56, 189, 248, 0.1) !important;
+    border-color: rgba(56, 189, 248, 0.34);
+    color: #7dd3fc !important;
+  }
+
+  #appPC > div.flex-1 {
+    background: var(--yj-background) !important;
+  }
+
+  #appPC header {
+    height: 60px !important;
+    padding: 0 24px !important;
+    background: #111923 !important;
+    border-color: var(--yj-border) !important;
+  }
+
+  #appPC header h1 {
+    font-size: 16px !important;
+    letter-spacing: -0.01em !important;
+  }
+
+  #appPC header select,
+  #appPC header button,
+  #appPC header #pcDisplayUser {
+    border-radius: var(--yj-radius-sm) !important;
+    border-color: var(--yj-border) !important;
+    background: var(--yj-surface) !important;
+  }
+
+  #appPC > div.flex-1 > div.flex-1 {
+    padding: 24px !important;
+  }
+
+  .yj-dashboard-polish :where(section, article) {
+    scroll-margin-top: 24px;
+  }
+
+  .yj-dashboard-polish #pcAdminOperationsHub,
+  .yj-dashboard-polish #pcProductClientSearchPanel,
+  .yj-dashboard-polish #pcOperationsLiveSummary > article {
+    border-radius: var(--yj-radius-lg) !important;
+    border-color: var(--yj-border) !important;
+    background: var(--yj-surface) !important;
+    box-shadow: none !important;
+  }
+
+  .yj-dashboard-polish #pcAdminOperationsHub {
+    padding: 20px !important;
+  }
+
+  .yj-dashboard-polish #pcAdminOperationsHub article {
+    border-radius: var(--yj-radius-md) !important;
+    border-color: var(--yj-border) !important;
+    background: var(--yj-surface-subtle) !important;
+  }
+
+  .yj-dashboard-polish #pcAdminOperationsHub article:hover {
+    border-color: var(--yj-border-strong) !important;
+  }
+
+  .yj-dashboard-polish #pcAdminOperationsHub button {
+    min-height: 40px;
+    border-radius: var(--yj-radius-sm) !important;
+  }
+
+  .yj-dashboard-polish #pcOperationsKpiSummary > div:last-child > div {
+    min-height: 104px;
+    border-radius: var(--yj-radius-md) !important;
+    border-color: var(--yj-border) !important;
+    background: var(--yj-surface) !important;
+    box-shadow: none !important;
+  }
+
+  .yj-dashboard-polish #pcOperationsKpiSummary p[id] {
+    margin-top: 8px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.025em;
+  }
+
+  .yj-dashboard-polish .shadow-lg,
+  .yj-dashboard-polish .shadow-xl,
+  .yj-dashboard-polish .shadow-2xl {
+    box-shadow: none !important;
+  }
+
+  .yj-dashboard-polish .shadow-lg:hover {
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+  .yj-dashboard-polish table {
+    font-size: 13px !important;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .yj-dashboard-polish canvas {
+    max-width: 100%;
+  }
+
+  .yj-dashboard-polish :is(#pcHubRecentIncludeTest, #pcHubRecentIncludeCompleted) {
+    min-height: auto;
+  }
+
+  .yj-dashboard-polish thead {
+    background: #121a24 !important;
+    color: var(--yj-text-secondary) !important;
+  }
+
+  .yj-dashboard-polish th {
+    height: 44px;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  .yj-dashboard-polish td {
+    height: 48px;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+  }
+
+  .yj-dashboard-polish tbody tr:hover {
+    background: rgba(56, 189, 248, 0.045) !important;
+  }
+
+  .yj-dashboard-polish input,
+  .yj-dashboard-polish select,
+  .yj-dashboard-polish button {
+    min-height: 40px;
+    border-radius: var(--yj-radius-md) !important;
+  }
+
+}
+
+@media (min-width: 769px) and (max-width: 1439px) {
+  #appPC > aside {
+    width: 196px !important;
+  }
+
+  #appPC > div.flex-1 > div.flex-1 {
+    padding: 20px !important;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1199px) {
+
+  .yj-dashboard-polish #pcAdminOperationsHub .xl\:grid-cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .yj-dashboard-polish #pcOperationsKpiSummary .xl\:grid-cols-5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  .yj-dashboard-polish > .grid:has(canvas) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .yj-dashboard-polish > .grid:has(canvas) > div {
+    grid-column: auto;
+    min-width: 0;
+  }
+
+  .yj-dashboard-polish div:has(> #pcTableStatusFilter) {
+    flex-wrap: wrap;
+  }
+
+  .yj-dashboard-polish div:has(> div > #pcTableStatusFilter) {
+    flex-wrap: wrap;
+    gap: var(--yj-space-2);
+  }
+}
+
+.yj-eyebrow {
+  margin: 0 0 4px;
+  color: #0369a1;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.yj-mobile-order-heading > p:last-child {
+  margin-top: 6px;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.yj-mobile-order-card .yj-field-label {
+  display: block;
+  margin: 2px 0 -8px 2px;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.yj-field-label > span,
+.yj-required-text {
+  display: inline-flex;
+  margin-left: 4px;
+  color: #b91c1c;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+@media (max-width: 768px) {
+  #appMobile {
+    background: #eef2f6 !important;
+  }
+
+  #appMobile > nav {
+    border-color: #d9e1ea !important;
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04) !important;
+  }
+
+  #section-sales .yj-mobile-order-card {
+    padding: 20px !important;
+    border: 1px solid #d9e1ea !important;
+    border-radius: var(--yj-radius-lg) !important;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06) !important;
+  }
+
+  #section-sales input,
+  #section-sales select,
+  #section-sales textarea,
+  #section-sales button {
+    min-height: 48px;
+    border-radius: var(--yj-radius-md) !important;
+  }
+
+  #section-sales input,
+  #section-sales select,
+  #section-sales textarea {
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 16px;
+  }
+
+  #section-sales input:focus,
+  #section-sales select:focus,
+  #section-sales textarea:focus {
+    border-color: #0284c7 !important;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+  }
+
+  #section-sales #selectedWoodCard,
+  #section-sales details,
+  #section-sales .preview-container {
+    border-radius: var(--yj-radius-md) !important;
+    border-color: #d9e1ea !important;
+    box-shadow: none !important;
+  }
+
+  #section-sales .preview-container {
+    min-height: 150px;
+    background: #f8fafc !important;
+  }
+
+  #section-sales .gradient-bg {
+    border: 1px solid #cbd5e1;
+    border-radius: var(--yj-radius-md) !important;
+    background: #162231 !important;
+    box-shadow: none !important;
+  }
+
+  #section-sales #totalDisplay {
+    font-variant-numeric: tabular-nums;
+  }
+
+  #btnSubmitOrder {
+    border: 1px solid #0369a1;
+    border-radius: var(--yj-radius-md) !important;
+    background: #0369a1 !important;
+    box-shadow: none !important;
+  }
+}
+
+@media (max-width: 380px) {
+  #appMobile main {
+    padding: 12px !important;
+  }
+
+  #section-sales .yj-mobile-order-card {
+    padding: 16px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
