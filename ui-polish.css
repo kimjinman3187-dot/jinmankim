@@ -330,6 +330,140 @@ body {
   letter-spacing: 0.12em;
 }
 
+/* Operational screens share the dashboard's compact panels and metric strip.
+   Keep print styles and other role surfaces outside these screen rules. */
+@media screen and (min-width: 769px) {
+  .yj-workspace > div {
+    max-width: 1480px;
+    padding: 0 0 var(--yj-space-8);
+  }
+
+  .yj-workspace > div > div:first-child {
+    flex-wrap: wrap;
+    gap: var(--yj-space-3);
+    margin-bottom: var(--yj-space-4);
+  }
+
+  .yj-workspace :is(.shadow-lg, .shadow-xl, .shadow-2xl) {
+    box-shadow: none;
+    border-radius: var(--yj-radius-md);
+    background-color: var(--yj-surface);
+    border-color: var(--yj-border);
+  }
+
+  .yj-workspace .shadow-lg:hover {
+    transform: none;
+    box-shadow: none;
+    border-color: var(--yj-border-strong);
+  }
+
+  .yj-workspace :is(section, details).shadow-xl {
+    background-image: none;
+  }
+
+  .yj-workspace .yj-workspace-metrics {
+    margin-bottom: var(--yj-space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+    gap: 1px;
+    border: 1px solid var(--yj-border);
+    border-radius: var(--yj-radius-md);
+    overflow: hidden;
+    background: var(--yj-border);
+  }
+
+  .yj-workspace .yj-workspace-metrics > div {
+    min-width: 0;
+    padding: var(--yj-space-3) var(--yj-space-4);
+    border: 0;
+    border-radius: 0;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .yj-workspace h3 {
+    letter-spacing: 0;
+  }
+
+  .yj-workspace :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+    min-height: 40px;
+    min-width: 0;
+    max-width: 100%;
+    border-radius: var(--yj-radius-sm);
+  }
+
+  .yj-workspace button {
+    border-radius: var(--yj-radius-sm);
+  }
+
+  .yj-workspace table {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .yj-workspace th {
+    color: var(--yj-text-secondary);
+    white-space: nowrap;
+  }
+
+  .yj-workspace table tbody tr td {
+    padding-block: 10px;
+    line-height: 1.45;
+  }
+
+  .yj-workspace table :is(th, td).text-right {
+    white-space: nowrap;
+  }
+
+  .yj-workspace canvas {
+    max-width: 100%;
+  }
+
+  .yj-workspace .yj-finance-chart {
+    height: 220px;
+  }
+
+  .yj-workspace #pcFinanceInvoiceWaitSection {
+    margin-bottom: var(--yj-space-4);
+  }
+
+  .yj-workspace .yj-production-filters {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    align-items: end;
+  }
+
+  .yj-workspace .yj-production-filters > button {
+    min-height: 40px;
+  }
+
+  .yj-workspace #yjBusinessDocuments:not(:empty),
+  .yj-workspace #yjUnifiedApprovalInbox :is(.yb-inbox-header, .yb-inbox-list),
+  .yj-workspace .yj-legacy-archive > summary {
+    background: var(--yj-surface);
+    border-color: var(--yj-border);
+    border-radius: var(--yj-radius-md);
+  }
+
+  .yj-workspace #yjBusinessDocuments:not(:empty),
+  .yj-workspace #yjUnifiedApprovalInbox :is(.yb-inbox-header, .yb-inbox-list) {
+    padding: var(--yj-space-4);
+  }
+
+  .yj-workspace #yjUnifiedApprovalInbox .yb-inbox-header {
+    flex-wrap: wrap;
+  }
+
+  .yj-workspace #yjUnifiedApprovalInbox .yb-inbox-list .yb-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--yj-space-2);
+    padding: var(--yj-space-3);
+    background: var(--yj-surface-subtle);
+    border-color: var(--yj-border);
+    overflow-wrap: anywhere;
+  }
+}
+
 .yj-mobile-order-heading > p:last-child {
   margin-top: 6px;
   color: #64748b;
