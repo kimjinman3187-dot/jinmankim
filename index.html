@@ -2440,6 +2440,7 @@ const debtAmount = debtItems.reduce((sum, o) => sum + getOutstandingAmount(o), 0
     return {
     todayStr,
     totalCount: data.length,
+    pendingCount: data.filter(o => o.status === 'pending').length,
     completedItems,
     issuedItems,
     activeProductionItems,
@@ -2816,9 +2817,11 @@ function updatePCSubDashboards() {
     const metrics = getPCDashboardMetrics(filteredOrders);
     const productionMetrics = getPCDashboardMetrics(Array.isArray(orders) ? orders : filteredOrders);
 
+    setText('pcKpiPending', `${metrics.pendingCount}건`);
     updatePCFinanceCards(metrics);
     updatePCARCards(metrics);
     updatePCProductionCards(productionMetrics);
+    return metrics;
 }
 
 function updatePCFinanceCards(metrics) {
@@ -5882,11 +5885,9 @@ function renderPCTable() {
     updateMonthlyTopProductCard(filteredOrders);
     updateClientProductSalesCard(filteredOrders);
     const dashboardMetrics = getPCDashboardMetrics(filteredOrders);
-    const pendingCount = filteredOrders.filter(order => order.status === 'pending').length;
     const pcKpiDebt = document.getElementById('pcKpiDebt'); if(pcKpiDebt) pcKpiDebt.innerText = formatKRWShort(dashboardMetrics.debtAmount);
     const pcKpiSales = document.getElementById('pcKpiSales'); if(pcKpiSales) pcKpiSales.innerText = formatKRWShort(dashboardMetrics.paidAmount);
     const pcKpiFactory = document.getElementById('pcKpiFactory'); if(pcKpiFactory) pcKpiFactory.innerText = dashboardMetrics.activeProductionItems.length + '건';
-    const pcKpiPending = document.getElementById('pcKpiPending'); if(pcKpiPending) pcKpiPending.innerText = pendingCount + '건';
     window.YJLiveOperationsHub?.updateOrders?.(filteredOrders);
     const tbody = document.getElementById('pcTableBody'); if(!tbody) return;
     
