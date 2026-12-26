@@ -98,13 +98,6 @@
         return Math.max(0, Math.floor((end - start) / 86400000));
     };
 
-    function normalizeUiLabel(text = '') {
-        return String(text)
-            .replace('회계 자산 관제탑', '회계 자산 현황판')
-            .replace('채권 현황 관제탑', '채권 현황판')
-            .replace('생산 공정 관제탑', '생산 공정 현황판');
-    }
-
     function stripLeadingEmoji(text = '') {
         return String(text).replace(/^\s*(?:[\u{1F300}-\u{1FAFF}]|[\u{2600}-\u{27BF}]|\uFE0F)+\s*/u, '');
     }
@@ -152,10 +145,9 @@
         labelNodes.forEach(el => {
             if (!el || !el.textContent || el.children.length > 0) return;
             const current = el.textContent;
-            let next = normalizeUiLabel(current);
-            const stripped = stripLeadingEmoji(next);
+            const stripped = stripLeadingEmoji(current);
             const shouldStrip = PC_TITLE_MARKERS.some(marker => stripped.includes(marker)) || /^(LIVE|Live|Sales|Finance|AR|Production|Operations|Accounts)/.test(stripped.trim());
-            if (shouldStrip) next = stripped;
+            const next = shouldStrip ? stripped : current;
             if (next !== current) el.textContent = next;
         });
     }

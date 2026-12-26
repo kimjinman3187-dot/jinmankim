@@ -25,9 +25,9 @@ export async function makeFirestoreEnv() {
   });
 }
 
-export async function makeStorageEnv() {
+export async function makeStorageEnv(projectId = PROJECT_ID) {
   return initializeTestEnvironment({
-    projectId: PROJECT_ID,
+    projectId,
     firestore: { rules: firestoreRules() },
     storage: { rules: storageRules() }
   });

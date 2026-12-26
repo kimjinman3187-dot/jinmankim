@@ -146,6 +146,7 @@
         .reject-reason-box { background: #fee2e2; border: 1px dashed #f87171; color: #b91c1c; padding: 8px 12px; border-radius: 8px; font-size: 11px; font-weight: 800; }
     </style>
     <link rel="stylesheet" href="business-documents.css?v=20261012-operation-completion">
+    <link rel="stylesheet" href="ui-polish.css?v=20261225-ui-polish-01">
 </head>
 <body oncontextmenu="return false">
 
@@ -307,10 +308,16 @@
 
     <main class="max-w-md mx-auto w-full p-4 space-y-6 flex-grow pb-10">
         <div id="section-sales" class="hidden space-y-6">
-            <section class="bg-white p-6 rounded-[2.5rem] shadow-sm border space-y-4">
-                <h3 class="font-bold text-lg text-slate-800">신규 수주 보고</h3>
-                <input type="text" id="clientName" placeholder="업체명 및 현장명" class="w-full p-4 bg-slate-50 rounded-2xl font-bold border-none outline-none">
-                <input type="text" id="productName" placeholder="상품명/품목명 (예: 주방 상부장 도어)" class="w-full p-4 bg-slate-50 rounded-2xl font-bold border-none outline-none">
+            <section class="yj-mobile-order-card bg-white p-6 rounded-[2.5rem] shadow-sm border space-y-4">
+                <div class="yj-mobile-order-heading">
+                    <p class="yj-eyebrow">SALES ORDER</p>
+                    <h3 class="font-bold text-lg text-slate-800">신규 수주 보고</h3>
+                    <p>거래처와 제품 정보를 입력한 뒤 예상 금액을 확인해 전송하세요.</p>
+                </div>
+                <label for="clientName" class="yj-field-label">거래처 및 현장명 <span>필수</span></label>
+                <input type="text" id="clientName" aria-required="true" placeholder="예: (주)용진건설 강남 현장" class="w-full p-4 bg-slate-50 rounded-2xl font-bold border-none outline-none">
+                <label for="productName" class="yj-field-label">상품명 / 품목명 <span>필수</span></label>
+                <input type="text" id="productName" aria-required="true" placeholder="예: 주방 상부장 도어" class="w-full p-4 bg-slate-50 rounded-2xl font-bold border-none outline-none">
                 <button onclick="openWoodModal()" class="w-full py-4 border-2 border-slate-800 rounded-2xl font-bold bg-slate-50 active:scale-95 transition-transform">목재 선택</button>
                 
                 <div id="selectedWoodCard" class="bg-white p-4 rounded-2xl border border-blue-200 flex items-center gap-4 relative overflow-hidden shadow-sm">
@@ -351,8 +358,8 @@
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
-                    <input type="number" id="width" oninput="updatePlateSize()" placeholder="가로" class="w-full p-4 border rounded-2xl font-bold bg-white">
-                    <input type="number" id="height" oninput="updatePlateSize()" placeholder="세로" class="w-full p-4 border rounded-2xl font-bold bg-white">
+                    <div><label for="width" class="yj-field-label">가로 W (mm)</label><input type="number" id="width" oninput="updatePlateSize()" placeholder="0" class="w-full p-4 border rounded-2xl font-bold bg-white"></div>
+                    <div><label for="height" class="yj-field-label">세로 H (mm)</label><input type="number" id="height" oninput="updatePlateSize()" placeholder="0" class="w-full p-4 border rounded-2xl font-bold bg-white"></div>
                 </div>
                 <div class="grid grid-cols-2 gap-3 mt-2">
                     <div>
@@ -365,14 +372,14 @@
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-3 text-xs border border-red-200 p-3 rounded-2xl bg-red-50 mt-2 shadow-sm">
-                    <div><label class="font-bold text-red-600 ml-1">출고일(납기)*</label><input type="date" id="dueDate" class="w-full p-3 bg-white rounded-xl font-bold mt-1"></div>
-                    <div><label class="font-bold text-red-600 ml-1">입금기한*</label><input type="date" id="payDate" class="w-full p-3 bg-white rounded-xl font-bold mt-1"></div>
+                    <div><label for="dueDate" class="font-bold text-red-600 ml-1">출고일(납기) <span class="yj-required-text">필수</span></label><input type="date" id="dueDate" aria-required="true" class="w-full p-3 bg-white rounded-xl font-bold mt-1"></div>
+                    <div><label for="payDate" class="font-bold text-red-600 ml-1">입금기한 <span class="yj-required-text">필수</span></label><input type="date" id="payDate" aria-required="true" class="w-full p-3 bg-white rounded-xl font-bold mt-1"></div>
                 </div>
                 <div class="gradient-bg p-6 rounded-[2rem] text-white text-center shadow-xl mt-4">
                     <div class="text-[10px] opacity-80 mb-1 font-bold">예상 총 합계 금액</div>
                     <div class="text-3xl font-black italic tracking-tighter">₩ <span id="totalDisplay">0</span></div>
                 </div>
-                <button id="btnSubmitOrder" onclick="handleReport()" class="w-full bg-blue-600 text-white py-5 rounded-3xl font-black text-lg active:scale-95 transition-all shadow-lg mt-4">✅ 서버 전송</button>
+                <button id="btnSubmitOrder" onclick="handleReport()" class="w-full bg-blue-600 text-white py-5 rounded-3xl font-black text-lg active:scale-95 transition-all shadow-lg mt-4">수주 데이터 전송</button>
             </section>
         </div>
         
@@ -541,18 +548,14 @@
         <div class="flex-1 p-6 overflow-y-auto relative">
             <div id="drawerBackdrop" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden xl:hidden transition-opacity" onclick="closeDrawer()"></div>
 
-            <div id="pc-page-dashboard" class="pc-page block">
+            <div id="pc-page-dashboard" class="pc-page block yj-dashboard-polish">
                 <section id="pcAdminOperationsHub" class="hidden mb-6 rounded-2xl border border-blue-500/20 bg-gradient-to-br from-[#172033] to-[#111827] p-5 shadow-xl relative z-10">
-                    <div class="mb-5 flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
-                        <div>
-                            <p class="text-xs font-black tracking-wide text-blue-300">관리자 업무 홈</p>
-                            <h2 class="mt-1 text-xl font-black text-white">지금 처리할 업무</h2>
-                            <p class="mt-1 text-xs font-bold text-slate-300">미처리·예외 업무를 먼저 확인하세요. 기존 조회 결과를 재사용합니다.</p>
-                        </div>
+                    <div class="yj-work-queue-heading flex items-center justify-between gap-2">
+                        <h2 class="text-lg font-bold text-white">지금 처리할 업무</h2>
                         <span class="w-fit rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-black text-emerald-200">조회 전용 요약</span>
                     </div>
                     <!-- WORK41: 초대코드 미완성 카드는 업무 홈에서 제거(기존 관리 패널 pcAdminInviteCodePanel·함수는 보존). 예외 4카드로 재구성. -->
-                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    <div class="yj-work-queue-grid">
                         <article class="flex flex-col rounded-xl border border-[#334155] bg-[#0f1522]/80 p-4">
                             <div class="flex items-start justify-between gap-2">
                                 <h3 class="text-sm font-black text-white">직원 계정 승인</h3>
@@ -598,7 +601,7 @@
                 <!-- WORK41 B. 운영 현황 — 일반 통계. 상단 처리 카드와 중복되는 지표는 여기서 대표 표시 1회. -->
                 <section id="pcOperationsKpiSummary" class="mb-6 relative z-10">
                     <div class="mb-3 flex items-center justify-between"><h3 class="text-sm font-black text-white">운영 현황</h3><span class="text-[11px] font-bold text-slate-400">조회 범위 기준</span></div>
-                    <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3">
+                    <div class="yj-kpi-strip grid">
                         <div class="bg-[#1e293b] border border-[#334155] rounded-xl p-4 shadow-lg"><p class="text-slate-300 text-xs font-bold mb-1">승인 대기 수주</p><p class="text-2xl font-bold text-amber-300" id="pcKpiPending">0건</p></div>
                         <div class="bg-[#1e293b] border border-[#334155] rounded-xl p-4 shadow-lg"><p class="text-slate-300 text-xs font-bold mb-1">생산 진행</p><p class="text-2xl font-bold text-blue-300" id="pcKpiFactory">0건</p></div>
                         <div class="bg-[#1e293b] border border-[#334155] rounded-xl p-4 shadow-lg"><p class="text-slate-300 text-xs font-bold mb-1">생산 완료</p><p class="text-2xl font-bold text-emerald-300" id="pcHubMetricCompleted">0건</p></div>
@@ -830,7 +833,7 @@
 
             </div>
 
-            <div id="pc-page-docbox" class="pc-page hidden">
+            <div id="pc-page-docbox" class="pc-page hidden yj-workspace">
                 <div class="mx-auto w-full max-w-[1800px] pb-10">
                     <div class="mb-6">
                         <p class="text-[10px] font-black tracking-[0.2em] text-blue-400">표준 문서 업무</p>
@@ -939,7 +942,7 @@
                 </div>
             </div>
 
-            <div id="pc-page-approval" class="pc-page hidden">
+            <div id="pc-page-approval" class="pc-page hidden yj-workspace">
                 <div class="mx-auto w-full max-w-[1800px] pb-10">
                     <div class="mb-6">
                         <p class="text-[10px] font-black tracking-[0.2em] text-blue-400">통합 결재 업무</p>
@@ -1202,10 +1205,10 @@
                 </div>
             </div>
 
-            <div id="pc-page-accounting" class="pc-page hidden">
+            <div id="pc-page-accounting" class="pc-page hidden yj-workspace">
                 <div class="max-w-6xl mx-auto w-full p-6 pb-10">
                     <div class="flex justify-between items-center mb-6">
-                        <h2 class="text-2xl font-black text-white">회계 자산 관제탑</h2>
+                        <h2 class="text-2xl font-black text-white">회계 현황</h2>
                     <div class="flex items-center gap-2">
                         <label class="flex cursor-pointer select-none items-center gap-1.5 text-[11px] font-bold text-slate-300 bg-[#1e293b] border border-[#334155] px-3 py-2 rounded-lg" title="테스트 주문을 지표·목록에 포함할지 선택합니다."><input type="checkbox" class="yj-test-toggle accent-blue-500" onchange="yjToggleTestData(this.checked)"> 테스트 포함</label>
                         <button onclick="exportAccountingDashboardExcel()" class="bg-green-600 hover:bg-green-500 text-white px-4 py-2 rounded-lg text-xs font-bold shadow-lg transition-colors">회계자료 Excel 저장</button>
@@ -1214,7 +1217,7 @@
                        </div>
                     </div>    
                     </div>
-                    <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+                    <div class="yj-workspace-metrics grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
                         <div class="bg-[#1e293b] border border-[#334155] rounded-xl p-5 shadow-lg relative overflow-hidden">
                             <p class="text-slate-400 text-[11px] font-bold mb-2 uppercase">당월 총 수주액</p>
                         <p class="text-xl font-black text-white mb-1" id="pcFinanceOrderTotal" title="정확 금액">₩ 0</p>
@@ -1246,16 +1249,6 @@
                             <p class="text-slate-400 text-[11px] font-bold mb-2 uppercase">처리 필요</p>
                             <p class="text-xl font-black text-amber-300 mb-1" id="pcFinanceActionQueue">0건</p>
                             <p class="text-[10px] font-bold text-slate-500" id="pcFinanceActionQueueMeta">승인·생산·청구·수금 대기 합계</p>
-                        </div>
-                    </div>
-                    <div class="bg-[#1e293b] border border-[#334155] rounded-2xl p-6 shadow-xl mb-10">
-                        <h3 class="text-sm font-bold text-slate-400 mb-6 uppercase tracking-widest text-center">상반기 재무 흐름 비교 (수주액 vs 실결제액)</h3>
-                        <div class="relative h-[320px] w-full">
-                            <canvas id="monthlyComparisonChart"></canvas>
-                        </div>
-                        <div class="mt-4 flex justify-center gap-6 text-[10px] font-bold">
-                            <div class="flex items-center gap-2"><span class="w-3 h-3 bg-cyan-400 rounded-sm"></span> <span class="text-slate-300">수주 금액 (Orders)</span></div>
-                            <div class="flex items-center gap-2"><span class="w-3 h-3 bg-green-500 rounded-sm"></span> <span class="text-slate-300">실결제 금액 (Payments)</span></div>
                         </div>
                     </div>
                    <div id="pcFinanceInvoiceWaitSection" class="bg-[#1e293b] border border-[#334155] rounded-2xl shadow-xl overflow-hidden">
@@ -1295,16 +1288,26 @@
         </table>
     </div>
 </div> 
+                    <div class="bg-[#1e293b] border border-[#334155] rounded-2xl p-6 shadow-xl mb-10">
+                        <h3 class="text-sm font-bold text-slate-400 mb-6 uppercase tracking-widest text-center">상반기 재무 흐름 비교 (수주액 vs 실결제액)</h3>
+                        <div class="yj-finance-chart relative h-[320px] w-full">
+                            <canvas id="monthlyComparisonChart"></canvas>
+                        </div>
+                        <div class="mt-4 flex justify-center gap-6 text-[10px] font-bold">
+                            <div class="flex items-center gap-2"><span class="w-3 h-3 bg-cyan-400 rounded-sm"></span> <span class="text-slate-300">수주 금액 (Orders)</span></div>
+                            <div class="flex items-center gap-2"><span class="w-3 h-3 bg-green-500 rounded-sm"></span> <span class="text-slate-300">실결제 금액 (Payments)</span></div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-                <div id="pc-page-receivables" class="pc-page hidden">
+                <div id="pc-page-receivables" class="pc-page hidden yj-workspace">
                 <div class="max-w-6xl mx-auto w-full p-6 pb-10">
                     <div class="flex justify-between items-center mb-6">
-                        <h2 class="text-2xl font-black text-white">채권 현황 관제탑 (미수금)</h2>
+                        <h2 class="text-2xl font-black text-white">미수금 현황</h2>
                         <button onclick="exportReceivablesCSV()" class="bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded-lg text-xs font-bold shadow-lg transition-colors">📊 미수금 명세서 출력</button>
                     </div>
-                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                    <div class="yj-workspace-metrics grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
                         <div class="bg-[#1e293b] border border-red-500/30 rounded-xl p-5 shadow-lg">
                             <p class="text-red-400 text-[10px] font-black mb-1 uppercase tracking-tighter">Urgent (Overdue)</p>
                          <p class="text-2xl font-black text-red-500" id="pcArOverdueAmount">₩ 0</p>
@@ -1360,7 +1363,7 @@
                 </div>
             </div>
 
-            <div id="pc-page-factory" class="pc-page hidden">
+            <div id="pc-page-factory" class="pc-page hidden yj-workspace">
                 <div class="max-w-6xl mx-auto w-full p-6 pb-10">
                     <div class="flex flex-wrap items-end justify-between gap-3 mb-6">
                         <div>
@@ -1372,7 +1375,7 @@
                             <span class="text-[10px] font-black text-cyan-300 bg-cyan-500/10 border border-cyan-500/20 rounded-lg px-3 py-1.5">실제 기록 기준</span>
                         </div>
                     </div>
-                    <div class="grid grid-cols-2 xl:grid-cols-5 gap-4 mb-6">
+                    <div class="yj-workspace-metrics grid grid-cols-2 xl:grid-cols-5 gap-4 mb-6">
                         <div class="bg-[#1e293b] border border-[#334155] rounded-xl p-5 shadow-lg"><p class="text-slate-400 text-xs font-medium mb-1">생산 진행</p><p class="text-2xl font-bold text-blue-400"><span id="pcProductionActiveCount">0</span><span class="text-sm font-normal text-slate-500 ml-1">건</span></p></div>
                         <div class="bg-[#1e293b] border border-[#334155] rounded-xl p-5 shadow-lg"><p class="text-slate-400 text-xs font-medium mb-1">품질 확인 대기</p><p class="text-2xl font-bold text-yellow-400"><span id="pcProductionQualityCount">0</span><span class="text-sm font-normal text-slate-500 ml-1">건</span></p></div>
                         <div class="bg-[#1e293b] border border-[#334155] rounded-xl p-5 shadow-lg"><p class="text-slate-400 text-xs font-medium mb-1">포장·출고 대기</p><p class="text-2xl font-bold text-orange-400"><span id="pcProductionPackingCount">0</span><span class="text-sm font-normal text-slate-500 ml-1">건</span></p></div>
@@ -1380,9 +1383,21 @@
                         <div class="bg-[#1e293b] border border-[#334155] rounded-xl p-5 shadow-lg"><p class="text-slate-400 text-xs font-medium mb-1">평균 생산기간</p><p class="text-2xl font-bold text-white"><span id="pcProductionLeadTime">0.0</span><span class="text-sm font-normal text-slate-500 ml-1">일</span></p></div>
                     </div>
                     <!-- WORK52-1: 빠른 입력은 보조(접이식)로 축소. 기본 입력은 아래 '전체 생산 주문' 카드에서. -->
+                    <div class="bg-[#1e293b] border border-[#334155] rounded-2xl p-6 shadow-xl mb-6">
+                        <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
+                            <div><h3 class="text-sm font-bold text-slate-300">전체 생산 주문</h3><p id="pcProductionListMeta" class="text-[10px] text-slate-500 font-bold mt-1">표시할 주문을 확인하는 중입니다.</p></div>
+                            <div class="yj-production-filters grid gap-2 w-full">
+                                <label class="text-[10px] text-slate-500 font-black">검색<input id="pcProductionSearch" oninput="refreshPCProductionList()" class="mt-1 w-full px-3 py-2 bg-[#111827] border border-[#334155] rounded-lg text-xs text-white font-bold outline-none focus:border-blue-400" placeholder="거래처·품목·주문번호"></label>
+                                <label class="text-[10px] text-slate-500 font-black">납기<select id="pcProductionDueFilter" onchange="refreshPCProductionList()" class="mt-1 w-full px-3 py-2 bg-[#111827] border border-[#334155] rounded-lg text-xs text-white font-bold"><option value="all">납기 전체</option><option value="overdue">지연</option><option value="today">오늘 납기</option><option value="soon">3일 이내</option><option value="normal">정상</option></select></label>
+                                <label class="text-[10px] text-slate-500 font-black">생산 단계<select id="pcProductionStageFilter" onchange="refreshPCProductionList()" class="mt-1 w-full px-3 py-2 bg-[#111827] border border-[#334155] rounded-lg text-xs text-white font-bold"><option value="active">진행 업무</option><option value="all">전체</option><option value="in_production">생산 중</option><option value="quantity_complete">품질 확인 대기</option><option value="quality_passed">포장 대기</option><option value="packed">출고 대기</option><option value="shipped">출고 완료</option></select></label>
+                                <button type="button" onclick="resetPCProductionFilters()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-xs font-black">필터 초기화</button>
+                            </div>
+                        </div>
+                        <div id="pcProductionProgressList" class="space-y-4"><p class="text-center text-xs text-slate-500 font-bold py-8">생산 주문 데이터가 없습니다.</p></div>
+                    </div>
                     <details class="bg-gradient-to-br from-blue-500/10 to-cyan-500/5 border border-blue-500/30 rounded-2xl shadow-xl mb-6">
                         <summary class="cursor-pointer select-none list-none flex flex-wrap items-center justify-between gap-3 p-5">
-                            <div><h3 class="text-sm font-black text-white">⚡ 빠른 생산수량 입력 <span class="text-[11px] font-bold text-slate-400">· 보조</span></h3><p class="text-[11px] text-slate-400 font-bold mt-1">기본 입력은 아래 <b class="text-slate-200">전체 생산 주문</b> 목록의 주문 카드에서 하세요. 필요할 때만 펼쳐 씁니다.</p></div>
+                            <div><h3 class="text-sm font-black text-white">⚡ 빠른 생산수량 입력 <span class="text-[11px] font-bold text-slate-400">· 보조</span></h3><p class="text-[11px] text-slate-400 font-bold mt-1">기본 입력은 위 <b class="text-slate-200">전체 생산 주문</b> 목록의 주문 카드에서 하세요. 필요할 때만 펼쳐 씁니다.</p></div>
                             <span id="pcProductionQuickPermission" class="text-[10px] font-black text-blue-300 border border-blue-500/30 bg-blue-500/10 rounded-md px-2 py-1">입력 가능</span>
                         </summary>
                         <div class="px-5 pb-5">
@@ -1421,18 +1436,6 @@
                             <div id="stockProductionList" class="space-y-3"><p class="text-center text-xs text-slate-500 font-bold py-8">재고 생산 데이터가 없습니다.</p></div>
                         </div>
                     </section>
-                    <div class="bg-[#1e293b] border border-[#334155] rounded-2xl p-6 shadow-xl mb-6">
-                        <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
-                            <div><h3 class="text-sm font-bold text-slate-300">전체 생산 주문</h3><p id="pcProductionListMeta" class="text-[10px] text-slate-500 font-bold mt-1">표시할 주문을 확인하는 중입니다.</p></div>
-                            <div class="grid grid-cols-1 sm:grid-cols-[minmax(190px,1fr)_140px_150px_auto] gap-2 w-full lg:w-auto">
-                                <label class="text-[10px] text-slate-500 font-black">검색<input id="pcProductionSearch" oninput="refreshPCProductionList()" class="mt-1 w-full px-3 py-2 bg-[#111827] border border-[#334155] rounded-lg text-xs text-white font-bold outline-none focus:border-blue-400" placeholder="거래처·품목·주문번호"></label>
-                                <label class="text-[10px] text-slate-500 font-black">납기<select id="pcProductionDueFilter" onchange="refreshPCProductionList()" class="mt-1 w-full px-3 py-2 bg-[#111827] border border-[#334155] rounded-lg text-xs text-white font-bold"><option value="all">납기 전체</option><option value="overdue">지연</option><option value="today">오늘 납기</option><option value="soon">3일 이내</option><option value="normal">정상</option></select></label>
-                                <label class="text-[10px] text-slate-500 font-black">생산 단계<select id="pcProductionStageFilter" onchange="refreshPCProductionList()" class="mt-1 w-full px-3 py-2 bg-[#111827] border border-[#334155] rounded-lg text-xs text-white font-bold"><option value="active">진행 업무</option><option value="all">전체</option><option value="in_production">생산 중</option><option value="quantity_complete">품질 확인 대기</option><option value="quality_passed">포장 대기</option><option value="packed">출고 대기</option><option value="shipped">출고 완료</option></select></label>
-                                <button type="button" onclick="resetPCProductionFilters()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-xs font-black">필터 초기화</button>
-                            </div>
-                        </div>
-                        <div id="pcProductionProgressList" class="space-y-4"><p class="text-center text-xs text-slate-500 font-bold py-8">생산 주문 데이터가 없습니다.</p></div>
-                    </div>
         <div id="pc-factory-chart-container" class="bg-[#1e293b] border border-[#334155] rounded-2xl p-6 shadow-xl hidden lg:block">
                         <h3 class="text-sm font-bold text-slate-400 mb-6 uppercase tracking-widest text-center">주문품목별 생산 Top10 (진행 vs 완료)</h3>
                         <div class="relative h-[280px] w-full">
@@ -1450,7 +1453,7 @@
                 </div>
             </div>
 
-            <div id="pc-page-inventory" class="pc-page hidden">
+            <div id="pc-page-inventory" class="pc-page hidden yj-workspace">
                 <div class="max-w-6xl mx-auto w-full p-6 pb-10">
                     <div class="flex justify-between items-start gap-4 mb-6">
                         <div>
@@ -1461,7 +1464,7 @@
                     </div>
 
 
-                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="yj-workspace-metrics grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                         <div class="bg-[#1e293b] border border-[#334155] rounded-xl p-5 shadow-lg">
                             <p class="text-slate-400 text-[11px] font-bold mb-2 uppercase">총 재고 품목</p>
                             <p class="text-2xl font-black text-white" id="pcInventoryTotalItems">0</p>

@@ -1,4 +1,5 @@
 import { test, before, after, beforeEach, describe } from 'node:test';
+import assert from 'node:assert/strict';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import * as fss from 'firebase/storage';
 import * as fs from 'firebase/firestore';
@@ -13,7 +14,7 @@ const SMALL = new Uint8Array([1, 2, 3, 4]);
 const SMALL_META = { size: SMALL.length, contentType: 'application/pdf' };
 
 before(async () => {
-  env = await makeStorageEnv();
+  env = await makeStorageEnv(process.env.YJ_STORAGE_TEST_PROJECT);
 });
 after(async () => {
   if (env) await env.cleanup();
@@ -178,7 +179,8 @@ describe('Storage 읽기 (read)', () => {
 
   test('요청자 본인은 자신의 첨부 읽기 허용', async () => {
     const ctx = env.authenticatedContext('emp1');
-    await assertSucceeds(read(ctx, PATH));
+    const bytes = await assertSucceeds(read(ctx, PATH));
+    assert.deepEqual(new Uint8Array(bytes), SMALL);
   });
 
   test('타 직원은 첨부 읽기 불가', async () => {
