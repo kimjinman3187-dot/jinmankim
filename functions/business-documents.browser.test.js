@@ -29,7 +29,7 @@ async function mount() {
   await page.route("https://yj.test/", (r) =>
     r.fulfill({
       contentType: "text/html",
-      body: '<html lang="ko"><body><main style="padding:20px;background:#0f172a"><span id="pcHubDocGlanceTotal"></span><span id="pcHubDocGlancePending"></span><span id="pcHubDocGlanceRejected"></span><span id="pcHubDocGlancePayment"></span><p id="pcHubDocGlanceState"></p><section id="yjUnifiedApprovalInbox"></section><section id="yjBusinessDocuments"></section></main></body></html>',
+      body: '<html lang="ko"><body><main class="yj-workspace" style="padding:20px;background:#0f172a"><span id="pcHubDocGlanceTotal"></span><span id="pcHubDocGlancePending"></span><span id="pcHubDocGlanceRejected"></span><span id="pcHubDocGlancePayment"></span><p id="pcHubDocGlanceState"></p><section id="yjUnifiedApprovalInbox"></section><section id="yjBusinessDocuments"></section></main></body></html>',
     }),
   );
   await page.goto("https://yj.test/");
@@ -40,6 +40,7 @@ async function mount() {
       "utf8",
     ),
   });
+  await page.addStyleTag({ path: path.join(__dirname, "../ui-polish.css") });
   await page.evaluate(() => {
     window.auth = { currentUser: { uid: "employee" } };
     window.testUser = {
@@ -79,6 +80,7 @@ test.before(async () => {
       "C:/Program Files/Google/Chrome/Application/chrome.exe",
   });
   page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  await page.route("**/*", (route) => route.abort());
   page.on("dialog", (dialog) => dialog.accept());
   page.on("pageerror", (error) => pageErrors.push(error));
   await page.exposeFunction("backend", async (data) => {
@@ -112,6 +114,45 @@ test.after(async () => {
 });
 test.afterEach(() => {
   assert.deepEqual(pageErrors.map((error) => error.message), []);
+});
+test("trade statement prints one A4 page from a synthetic order", async () => {
+  const html = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
+  const statement = html.slice(
+    html.indexOf("async function openTradeStatement(id)"),
+    html.indexOf("function openWoodModal()"),
+  );
+  assert.match(statement, /async function openTradeStatement/);
+  const statementPage = await browser.newPage();
+  try {
+    await statementPage.route("**/*", (route) => route.abort());
+    await statementPage.setContent("<main>업무 메뉴</main>");
+    await statementPage.addScriptTag({ path: path.join(__dirname, "../ui-polish.css") });
+    await statementPage.evaluate(() => {
+      window.print = () => {};
+      window.orders = [{ id: "TEST-STATEMENT-01", client: "검증 거래처", productName: "검증 품목", price: 5000, qty: 3 }];
+      window.filteredOrders = [];
+      window.YJ_STATEMENT_SUPPLIER = { name: "검증 공급자" };
+      window.yjStatementEsc = (text) => String(text ?? "");
+    });
+    await statementPage.addScriptTag({ content: statement });
+    await statementPage.evaluate(() => window.openTradeStatement("TEST-STATEMENT-01"));
+    await statementPage.emulateMedia({ media: "print" });
+    assert.equal(await statementPage.locator("main").isVisible(), false);
+    const print = statementPage.locator("#yjTradeStatementPrint");
+    assert.equal(await print.isVisible(), true);
+    assert.match(await print.innerText(), /16,500/);
+    const pdf = await statementPage.pdf({
+      path: path.join(os.tmpdir(), "yj-ui-polish-trade-statement.pdf"),
+      format: "A4",
+      printBackground: true,
+      preferCSSPageSize: true,
+    });
+    assert.equal((pdf.toString("latin1").match(/\/Type\s*\/Page\b/g) || []).length, 1);
+    await statementPage.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+    assert.equal(await print.count(), 0);
+  } finally {
+    await statementPage.close();
+  }
 });
 test("all six forms render; form values survive disabled fieldset during submission", async () => {
   listDocuments = [];
