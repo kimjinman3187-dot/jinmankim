@@ -347,7 +347,7 @@ test("payment recorded documents cannot be cancelled", async () => {
     "approved",
   );
 });
-test("real Storage metadata verification rejects missing evidence and accepts uploaded bytes", async () => {
+test("real Storage attachment upload, metadata validation and byte readback", async () => {
   if (process.env.FIREBASE_STORAGE_EMULATOR_HOST !== "127.0.0.1:9199")
     throw new Error("Dedicated Storage emulator required");
   const id = await create();
@@ -360,13 +360,16 @@ test("real Storage metadata verification rejects missing evidence and accepts up
   };
   await assert.rejects(handle(request, { db }));
   const { getStorage } = require("firebase-admin/storage");
-  await getStorage()
-    .bucket()
-    .file(`business-document-files/${id}/a0`)
-    .save(Buffer.from([1, 2, 3, 4, 5]), { contentType: "application/pdf" });
+  const attachment = getStorage().bucket().file(`business-document-files/${id}/a0`);
+  const uploaded = Buffer.from([1, 2, 3, 4, 5]);
+  await attachment.save(uploaded, { contentType: "application/pdf" });
   await handle(request, { db });
-  assert.equal(
-    (await call("employee", { action: "detail", id })).document.status,
-    "pending",
-  );
+  const { document } = await call("employee", { action: "detail", id });
+  assert.equal(document.status, "pending");
+  assert.equal(document.attachments.a0.storagePath, attachment.name);
+  const [metadata] = await attachment.getMetadata();
+  assert.equal(metadata.contentType, "application/pdf");
+  assert.equal(Number(metadata.size), uploaded.length);
+  const [downloaded] = await attachment.download();
+  assert.deepEqual(downloaded, uploaded);
 });

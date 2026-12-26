@@ -1,5 +1,25 @@
 # UI 및 회귀 검증
 
+## 로컬 Storage 시작 문제 및 첨부 재검증
+
+전역 Firebase CLI 15.15.0에서 재현했다. Firestore는 시작됐지만 Storage 규칙 런타임의 긴 JSON 응답이 stdout에서 나뉘어 왔고, CLI가 조각을 각각 파싱하다 버렸다. 규칙 로딩 응답을 기다리면서 Storage 9199가 열리지 않았다. 저장소에 고정된 CLI 15.32.1은 줄 단위로 응답을 모아 처리한다. 같은 Storage Rules와 런타임으로 9199가 열리고 테스트까지 실행됐다.
+
+저장소 루트에서 아래 명령으로 재현한다. 이 테스트는 Firestore와 Storage가 각각 127.0.0.1:8080 및 127.0.0.1:9199에 있고 데모 프로젝트를 사용할 때만 거래를 실행한다.
+
+```powershell
+npm exec --yes --package=firebase-tools@15.32.1 -- firebase emulators:exec --only firestore,storage --project demo-yj-documents "node --test --test-name-pattern=real.Storage functions/business-documents.integration.test.js"
+```
+
+권한 테스트를 함께 재현하려면 같은 PowerShell에서 `$env:YJ_STORAGE_TEST_PROJECT = 'demo-yj-documents'`를 설정하고 위 명령의 테스트 부분을 아래로 바꾼다. 이 값을 데모 프로젝트와 맞추지 않으면 Storage Rules의 Firestore 교차 조회와 테스트 데이터의 프로젝트가 달라 정상 권한도 거부된다. 테스트는 고정 데이터가 겹치지 않도록 순서대로 실행한다.
+
+```text
+node --test --test-timeout=90000 --test-concurrency=1 tests/rules/storage.test.mjs functions/business-documents.storage.test.js functions/business-documents.integration.test.js
+```
+
+테스트 문서는 첨부 객체가 없으면 제출이 거부됐다. 테스트 바이트 5개를 업로드한 후에는 제출 및 문서 상세 조회가 성공했고 첨부 경로, MIME 유형, 크기와 다운로드 바이트가 일치했다. 운영 설정, Rules, 사용자 및 주문 데이터에는 변경이 없다.
+
+최종 회귀는 42개 통과, 실패 0개다. Cloud Storage 규칙 테스트 25개에서 요청자의 업로드·다운로드, 관리자 조회, 무관 직원·비로그인 접근 거부, 등록 메타와 객체 일치 조건을 확인했다. Firestore 첨부 경로의 청크·매니페스트·조회 테스트 5개와 문서 거래 통합 테스트 12개도 통과했다. 테스트 종료 후 로컬 에뮬레이터를 종료했다. 이 검증은 샘플 데이터를 이용한 SDK·규칙 테스트다.
+
 ## Draft PR #209 최종 검증 결과
 
 | 범위 | 결과 |
@@ -9,7 +29,7 @@
 | 로컬 Firestore 거래 | 구매 요청 → 지출결의 → 부분 지급 → 완납을 포함해 문서 거래 11개 통과. 별도 Rules 실행에서 회계 지급·ERP·증빙 기록 9개 통과. 독립 재실행에서 수금 28개, 생산·재고 8개 통과. |
 | 인쇄 | Chromium PDF를 Poppler로 렌더링해 표준 지출결의서 A4 1쪽, 최장 상세본 A4 12쪽, 거래명세서 A4 1쪽을 확인했다. 최장 상세본에 빈 쪽이나 눈에 띄는 가로 잘림이 없었다. 거래명세서에서 15,000원 + 1,500원 = 16,500원과 인쇄 종료 후 DOM 정리를 확인했다. |
 
-첫 거래 실행은 동일 에뮬레이터의 고정 주문 데이터를 다른 테스트가 사용하는 동안 완납·취소·정정 3개가 실패했다. 해당 테스트를 단독으로 다시 실행해 통과를 확인했다. 로컬 Storage 포트 9199가 열리지 않아 실제 파일 업로드와 메타데이터 검증 1개는 보류했다. 운영 로그인, 브라우저에서 화면 전체를 잇는 실데이터 저장 흐름과 실물 프린터 출력은 확인 대상에 남아 있다.
+첫 거래 실행은 동일 에뮬레이터의 고정 주문 데이터를 다른 테스트가 사용하는 동안 완납·취소·정정 3개가 실패했다. 해당 테스트를 단독으로 다시 실행해 통과를 확인했다. 당시 보류한 로컬 Storage 검증은 위 재검증에서 확인했다. 운영 로그인, 브라우저에서 화면 전체를 잇는 실데이터 저장 흐름과 실물 프린터 출력은 확인 대상에 남아 있다.
 
 ‘회계 현황’과 ‘미수금 현황’으로 화면 제목을 변경했다. 운영 데이터와 Firebase 설정·규칙에는 변경이 없으며 Draft 상태를 유지했다.
 
