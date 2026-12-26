@@ -622,7 +622,6 @@
             const paidAmount = Number(metrics.paidAmount) || 0;
             const debtAmount = Number(metrics.debtAmount) || 0;
             const activeProductionCount = Array.isArray(metrics.activeProductionItems) ? metrics.activeProductionItems.length : 0;
-            const pendingCount = Array.isArray(window.filteredOrders) ? window.filteredOrders.filter(o => o.status === 'pending').length : 0;
             const collectionRate = totalOrderAmount > 0 ? Math.round((paidAmount / totalOrderAmount) * 100) : 0;
             const debtCount = Array.isArray(metrics.debtItems) ? metrics.debtItems.length : 0;
 
@@ -638,8 +637,6 @@
             setText('pcKpiFactory', `${activeProductionCount}건`);
             setCardMeta('pcKpiFactory', `리드타임 ${metrics.avgLeadTime || '0.0'}일`);
 
-            setCardLabel('pcKpiPending', 'Finance');
-            setText('pcKpiPending', `${pendingCount}건`);
             setCardMeta('pcKpiPending', `수금률 ${collectionRate}% · 입금 ${dashboardKrwShort(paidAmount)}`);
             applyCommonKpiLayout();
         }
@@ -649,14 +646,13 @@
             if (window.updatePCSubDashboards.__WORK22_5A_PATCHED__) return true;
             const originalUpdatePCSubDashboards = window.updatePCSubDashboards;
             window.updatePCSubDashboards = function patchedUpdatePCSubDashboards() {
-                originalUpdatePCSubDashboards();
+                const metrics = originalUpdatePCSubDashboards();
                 try {
-                    const source = Array.isArray(window.filteredOrders) ? window.filteredOrders : [];
-                    const metrics = typeof window.getPCDashboardMetrics === 'function' ? window.getPCDashboardMetrics(source) : {};
                     applyDashboardKpis(metrics);
                 } catch (error) {
                     console.error('작업22-5A Dashboard 통합 지표 갱신 실패:', error);
                 }
+                return metrics;
             };
             window.updatePCSubDashboards.__WORK22_5A_PATCHED__ = true;
             console.log('✅ 작업22-5A-3 PC KPI 카드 공통 overflow 보정 패치 완료');
