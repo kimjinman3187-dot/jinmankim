@@ -79,6 +79,7 @@
     let after = before;
 
     if (op.kind === 'payment') {
+      if (o.paymentStatus === 'paid') throw new Error('이미 입금 완료 처리된 주문입니다.');
       const amt = Number(op.amount);
       if (!(amt > 0)) throw new Error('입금액은 0보다 커야 합니다.');
       if (before + amt > total) throw new Error('잔금을 초과했습니다.');

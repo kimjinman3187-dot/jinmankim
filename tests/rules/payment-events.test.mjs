@@ -100,6 +100,16 @@ test('정상 완납 배치 허용(paidAt=서버시각)', async () => {
   b.update(r.order, summary({ paidAmount: 10000, paymentStatus: 'paid', paidAt: ST(), lastPaymentAmount: 1000, firstOperationId: 'op2', lastOperationId: 'op2' }));
   await assertSucceeds(b.commit());
 });
+test('기존 완납 건은 계산서 합계가 더 커도 추가 입금을 받지 않는다', async () => {
+  await seedOrder({ invoiceStatus: 'issued', invoiceTotal: 11000, paidAmount: 10000, paymentStatus: 'paid', paidAt: 1 });
+  const m = await fs();
+  const finance = env.authenticatedContext('emp2').firestore();
+  const refs = R(finance, m);
+  const batch = m.writeBatch(finance);
+  batch.set(refs.ev('op1'), evt('op1', { type: 'payment', amount: 1000, before: 10000, after: 11000 }));
+  batch.update(refs.order, summary({ paymentLedgerOpeningBalance: 10000, paidAmount: 11000, paymentStatus: 'paid', paidAt: ST(), lastPaymentAmount: 1000, firstOperationId: 'op1', lastOperationId: 'op1' }));
+  await assertFails(batch.commit());
+});
 test('정상 취소 배치 허용', async () => {
   await seedOrder({ paidAmount: 1000, paymentStatus: 'partial', paymentLedgerInitialized: true, paymentLedgerOpeningBalance: 0 });
   await seedDocs({ events: { p1: evt('p1', { type: 'payment', amount: 1000, before: 0, after: 1000, createdAt: 1 }) } });

@@ -518,6 +518,7 @@ service cloud.firestore {
         && getAfter(lp).data.operationId == lastId
         && getAfter(fp).data.beforePaidAmount == od.get("paidAmount", 0)
         && getAfter(lp).data.afterPaidAmount == nd.paidAmount
+        && (od.get("paymentStatus", "") != "paid" || getAfter(fp).data.type != "payment")
         && nd.paidAmount is number && nd.paidAmount >= 0 && nd.paidAmount <= total
         && (
           (nd.paidAmount == 0 && nd.paymentStatus == "unpaid")

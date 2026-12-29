@@ -396,7 +396,7 @@ console.log('📦 firebase-shared.js 로드 완료');
         const items = collectionBase.filter(o => window.yjIsInvoiceIssued(o)).map(o => {
             const total = window.getReceivableTotal(o);
             const paid = window.yjGetPaid(o);
-            return { o, total, paid, remaining: Math.max(0, total - paid) };
+            return { o, total, paid, remaining: window.getOutstandingAmount(o) };
         }).filter(item => item.remaining > 0).sort((a, b) => String(a.o.payDate || a.o.dueDate || '').localeCompare(String(b.o.payDate || b.o.dueDate || '')));
         if (meta) meta.textContent = `${items.length}건`;
         tbody.innerHTML = items.map(item => {
