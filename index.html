@@ -20,7 +20,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-storage-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-functions-compat.js"></script>
     <script src="js/firebase-shared.js"></script>
-    <script src="js/payment-ledger.js?v=20260924"></script>
+    <script src="js/payment-ledger.js?v=invoice-total"></script>
     <script src="js/work22-payment-hotfix.js?v=20260529"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     
@@ -2027,18 +2027,19 @@ function getOrderAmount(order) {
 }
 
 function getPaidAmount(order) {
-    const total = getOrderAmount(order);
-    const paid = Number(order.paidAmount) || 0;
-
-    if (order.paymentStatus === 'paid') {
-        return paid > 0 ? Math.min(paid, total) : total;
-    }
-
+    const total = getReceivableTotal(order);
+    const paid = order.paidAmount == null && order.paymentStatus === 'paid'
+        ? total
+        : Math.max(0, Number(order.paidAmount) || 0);
     return Math.min(paid, total);
 }
 
+function getReceivableTotal(order) {
+    return window.YJPaymentLedger?.receivableTotal?.(order) ?? getOrderAmount(order);
+}
+
 function getOutstandingAmount(order) {
-    return Math.max(0, getOrderAmount(order) - getPaidAmount(order));
+    return Math.max(0, getReceivableTotal(order) - getPaidAmount(order));
 }
 
 function normalizeInventorySearchText(value = '') {
@@ -2396,12 +2397,11 @@ const issuedItems = data.filter(o => isInvoiceIssued(o));
 const activeProductionItems = data.filter(o => o.status === 'approved');
 const debtItems = data.filter(o =>
     ['approved', 'completed'].includes(o.status) &&
-    o.paymentStatus !== 'paid' &&
     getOutstandingAmount(o) > 0
 );
 
 const totalOrderAmount = data.reduce((sum, o) => sum + getOrderAmount(o), 0);
-const issuedAmount = issuedItems.reduce((sum, o) => sum + getOrderAmount(o), 0);
+const issuedAmount = issuedItems.reduce((sum, o) => sum + getReceivableTotal(o), 0);
 const paidAmount = data.reduce((sum, o) => sum + getPaidAmount(o), 0);
 const debtAmount = debtItems.reduce((sum, o) => sum + getOutstandingAmount(o), 0);
 
@@ -2546,7 +2546,7 @@ function getTopProductReceivableItems(data = filteredOrders, limit = 5) {
 
         if (price <= 0 || qty <= 0) return;
         if (o.status === 'rejected' || o.status === 'pending') return;
-        if (o.paymentStatus === 'paid') return;
+        if (outstanding <= 0) return;
         if (!isInvoiceIssued(o)) return;
         if (outstanding <= 0) return;
         if (!productName || productName === '-') return;
@@ -3104,7 +3104,7 @@ function updatePCFinanceInvoiceWaitList(metrics) {
     const items = yjExcludeTest(filteredOrders)
         .filter(o =>
             o.status === 'completed' &&
-            o.paymentStatus !== 'paid'
+            getOutstandingAmount(o) > 0
         )
         .sort((a, b) => String(a.dueDate || '').localeCompare(String(b.dueDate || '')));
 
@@ -3113,7 +3113,7 @@ function updatePCFinanceInvoiceWaitList(metrics) {
     }
 
     tbody.innerHTML = items.map(o => {
-        const amount = getOrderAmount(o);
+        const amount = getReceivableTotal(o);
         const invoiceIssued = isInvoiceIssued(o);
 
         // WORK52-1: 발행 완료(자동) → 발행 확인 완료/발행 확인 필요 구분
@@ -4415,12 +4415,12 @@ function renderAccounting() {
     const factoryList = document.getElementById('accountingFactoryList');
     if(factoryList) factoryList.innerHTML = filteredOrders.filter(o => o.status === 'approved').map(o => { const pct = safePercent(o.completedQty, o.qty); return `<div class="bg-white p-3 rounded-xl border mb-2 text-xs flex justify-between shadow-sm"><span>${o.client}</span><span class="font-bold text-orange-600">${pct}% 진행</span></div>`; }).join('') || '<p class="text-center text-[10px] py-2">공정 없음</p>';
 
-const accountingItems = filteredOrders.filter(o => o.status === 'completed' && o.paymentStatus !== 'paid');
+const accountingItems = filteredOrders.filter(o => o.status === 'completed' && getOutstandingAmount(o) > 0);
 const compList = document.getElementById('accountingCompletedList');
 if(compList) compList.innerHTML = accountingItems.map(o => {
-    const total = (o.price || 0) * (o.qty || 0);
-    const paid = o.paidAmount || 0;
-    const remaining = total - paid;
+    const total = getReceivableTotal(o);
+    const paid = getPaidAmount(o);
+    const remaining = getOutstandingAmount(o);
     const pct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0;
     const invoiceIssued = isInvoiceIssued(o);
     const invoiceLabel = invoiceIssued ? '발행 확인 완료' : (o.status === 'completed' ? '발행 확인 필요' : '발행 대기');
@@ -4651,8 +4651,8 @@ function openProductionQualityException(id) {
     
 function renderReceivables() {
     const canEditAR = canManagePayment(); // WORK52-2: 입금 등록·취소·정정은 회계·관리자만(영업 조회만)
-    const debtItems = filteredOrders.filter(o => o.paymentStatus !== 'paid' && (o.status === 'completed' || o.status === 'approved'));
-    const totalDebt = debtItems.reduce((acc, o) => { const total = (o.price || 0) * (o.qty || 0); const paid = o.paidAmount || 0; return acc + (total - paid); }, 0);
+    const debtItems = filteredOrders.filter(o => ['completed', 'approved'].includes(o.status) && getOutstandingAmount(o) > 0);
+    const totalDebt = debtItems.reduce((acc, o) => acc + getOutstandingAmount(o), 0);
     const bannerWrap = document.getElementById('receivableBannerWrap');
     if (bannerWrap) {
         bannerWrap.innerHTML = `
@@ -4664,7 +4664,7 @@ function renderReceivables() {
     const listEl = document.getElementById('receivablesList');
     if (!listEl) return;
     listEl.innerHTML = debtItems.map(o => {
-        const total = (o.price || 0) * (o.qty || 0); const paid = o.paidAmount || 0; const remaining = total - paid; const pct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0;
+        const total = getReceivableTotal(o); const paid = getPaidAmount(o); const remaining = getOutstandingAmount(o); const pct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0;
         const arProductName = escapeDashboardText(getOrderProductName(o));
         const arSpecText = getDetailSpecText(o);
         const arColorMemo = String(o.materialColor || '').trim();
@@ -4927,11 +4927,11 @@ async function openPaymentModal(id) {
     let o = src.find(x => x.id === id) || (Array.isArray(orders) ? orders.find(x => x.id === id) : null);
     if (!o && typeof db !== 'undefined') { try { const snap = await db.collection('orders').doc(id).get(); if (snap.exists) o = { id: snap.id, ...snap.data() }; } catch (e) {} }
     if (!o) return alert('주문 데이터를 찾을 수 없습니다.');
-    const total = (Number(o.price) || 0) * (Number(o.qty) || 0);
-    const paid = Math.max(0, Number(o.paidAmount) || 0);
-    const remaining = Math.max(0, total - paid);
+    const total = getReceivableTotal(o);
+    const paid = getPaidAmount(o);
+    const remaining = getOutstandingAmount(o);
     if (total <= 0) return alert('총 청구액을 확인할 수 없어 입금 처리할 수 없습니다.');
-    if (remaining <= 0 || o.paymentStatus === 'paid') return alert('이미 입금 완료 처리된 주문입니다.');
+    if (remaining <= 0) return alert('이미 입금 완료 처리된 주문입니다.');
     const today = new Date().toISOString().slice(0, 10);
     const opId = paymentOpId();
     const container = document.getElementById('modalContainer');
@@ -5038,9 +5038,9 @@ function paymentWhen(v) {
 }
 function renderPaymentHistory(el, o, events) {
     const manage = canManagePayment();
-    const total = (Number(o.price) || 0) * (Number(o.qty) || 0);
-    const paid = Math.max(0, Number(o.paidAmount) || 0);
-    const remaining = Math.max(0, total - paid);
+    const total = getReceivableTotal(o);
+    const paid = getPaidAmount(o);
+    const remaining = getOutstandingAmount(o);
     const reversedTargets = new Set(events.filter(e => e.type === 'reversal' && e.targetEventId).map(e => e.targetEventId));
     const openingLine = (o.paymentLedgerInitialized && Number(o.paymentLedgerOpeningBalance) > 0)
         ? `<div class="rounded-lg bg-[#0f1522] border border-[#334155] p-3 mb-2"><p class="text-[11px] font-black text-slate-200">기존 누적 입금액: ${paymentWon(o.paymentLedgerOpeningBalance)}</p><p class="text-[10px] font-bold text-slate-500 mt-0.5">상세 입금 이력은 입금 이력 기능 도입 이전 자료로 제공되지 않습니다.</p></div>`
@@ -5089,8 +5089,7 @@ async function fetchPaymentContext(orderId, eventId) {
     const o = { id: oSnap.id, ...oSnap.data() };
     const ev = { eventId: evSnap.id, ...evSnap.data() };
     const paidBefore = Math.max(0, Number(o.paidAmount) || 0);
-    const total = (Number(o.price) || 0) * (Number(o.qty) || 0);
-    return { o, ev, paidBefore, total, origAmount: Math.abs(Number(ev.amount) || 0) };
+    return { o, ev, paidBefore, total: getReceivableTotal(o), origAmount: Math.abs(Number(ev.amount) || 0) };
 }
 async function openPaymentCancelModal(orderId, eventId) {
     if (!canManagePayment()) return alert('입금 취소는 관리자·회계만 가능합니다.');
@@ -5426,7 +5425,7 @@ function exportAccountingDashboardExcel() {
     // 미수금 — 생산완료 & 미완납(부분입금 포함, paymentStatus !== 'paid') (§11)
     // 회계요약과 숫자가 정확히 일치하도록 동일 집합(receivableItems)으로 시트/합계를 산출한다.
     const receivableItems = sourceOrders
-        .filter(o => o.status === 'completed' && o.paymentStatus !== 'paid')
+        .filter(o => o.status === 'completed' && getOutstandingAmount(o) > 0)
         .sort((a, b) => String(a.dueDate || '').localeCompare(String(b.dueDate || '')));
     const receivableTotal = receivableItems.reduce((sum, o) => sum + getOutstandingAmount(o), 0);
     // 부분입금 대응: 미수금 시트에는 입금액/미수잔액 컬럼을 추가로 노출한다.
@@ -5816,7 +5815,6 @@ function initReceivableChart() {
     filteredOrders
         .filter(o =>
             ['approved', 'completed'].includes(o.status) &&
-            o.paymentStatus !== 'paid' &&
             getOutstandingAmount(o) > 0
         )
         .forEach(o => {

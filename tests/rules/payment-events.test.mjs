@@ -75,6 +75,23 @@ test('정상 입금 배치 허용', async () => {
   const m = await fs(); const db = env.authenticatedContext('emp2').firestore();
   await assertSucceeds(payBatch(db, m).commit());
 });
+test('발행 확인된 계산서 합계로 부분입금과 입금 한도를 검증한다', async () => {
+  const m = await fs();
+  const finance = env.authenticatedContext('emp2').firestore();
+  const sales = env.authenticatedContext('emp1').firestore();
+  const invoice = { invoiceStatus: 'issued', invoiceTotal: 11000 };
+  await assertFails(m.updateDoc(R(sales, m).order, invoice));
+  await assertSucceeds(m.updateDoc(R(finance, m).order, invoice));
+  await assertFails(m.updateDoc(R(finance, m).order, { invoiceTotal: 12000 }));
+  await assertFails(payBatch(finance, m, { amount: 10000, after: 10000, status: 'paid' }).commit());
+  await assertFails(payBatch(finance, m, { amount: 12000, after: 12000, status: 'paid' }).commit());
+  await assertSucceeds(payBatch(finance, m, { amount: 10000, after: 10000, status: 'partial' }).commit());
+  const refs = R(finance, m);
+  const final = m.writeBatch(finance);
+  final.set(refs.ev('op2'), evt('op2', { type: 'payment', amount: 1000, before: 10000, after: 11000 }));
+  final.update(refs.order, summary({ paidAmount: 11000, paymentStatus: 'paid', paidAt: ST(), lastPaymentAmount: 1000, firstOperationId: 'op2', lastOperationId: 'op2' }));
+  await assertSucceeds(final.commit());
+});
 test('정상 완납 배치 허용(paidAt=서버시각)', async () => {
   await seedOrder({ paidAmount: 9000, paymentStatus: 'partial', paymentLedgerInitialized: true, paymentLedgerOpeningBalance: 0 });
   const m = await fs(); const db = env.authenticatedContext('emp2').firestore(); const r = R(db, m);
