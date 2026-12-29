@@ -369,6 +369,33 @@ service cloud.firestore {
       ];
     }
 
+    function orderInvoiceKeys() {
+      return [
+        "invoiceStatus", "invoiceIssuedAt", "invoiceNumber", "invoiceDate",
+        "invoiceSupply", "invoiceTax", "invoiceTotal", "invoiceConfirmedAt",
+        "invoiceConfirmedBy", "invoiceConfirmedByUid"
+      ];
+    }
+
+    function orderReceivableTotal(order) {
+      let invoiceTotal = order.get("invoiceTotal", 0);
+      return order.get("invoiceStatus", "") == "issued" && invoiceTotal is number && invoiceTotal > 0
+        ? invoiceTotal
+        : (order.price is number ? order.price : 0) * (order.qty is number ? order.qty : 0);
+    }
+
+    function orderInvoiceConfirmationValid() {
+      let old = resource.data;
+      let next = request.resource.data;
+      return arIsFinanceStaff()
+        && old.status == "completed"
+        && old.get("invoiceStatus", "") != "issued" && old.get("invoiceIssuedAt", null) == null
+        && next.diff(old).affectedKeys().hasOnly(orderInvoiceKeys())
+        && next.invoiceStatus == "issued"
+        && next.invoiceTotal is number && next.invoiceTotal > 0
+        && next.invoiceTotal >= old.get("paidAmount", 0);
+    }
+
     // WORK52-2: 입금 이벤트가 가질 수 있는 필드(허용 필드 화이트리스트)
     function paymentEventFields() {
       return [
@@ -481,8 +508,7 @@ service cloud.firestore {
       let lastId = nd.lastOperationId;
       let fp = /databases/$(database)/documents/orders/$(orderId)/paymentEvents/$(firstId);
       let lp = /databases/$(database)/documents/orders/$(orderId)/paymentEvents/$(lastId);
-      // 총액은 기존 확정 가격·수량 기준(입금 처리로 price·qty 동시 변경 금지 → 한도 우회 차단)
-      let total = (od.price is number ? od.price : 0) * (od.qty is number ? od.qty : 0);
+      let total = orderReceivableTotal(od);
       return firstId is string && firstId.size() > 0
         && lastId is string && lastId.size() > 0
         && nd.price == od.price && nd.qty == od.qty
@@ -492,6 +518,7 @@ service cloud.firestore {
         && getAfter(lp).data.operationId == lastId
         && getAfter(fp).data.beforePaidAmount == od.get("paidAmount", 0)
         && getAfter(lp).data.afterPaidAmount == nd.paidAmount
+        && (od.get("paymentStatus", "") != "paid" || getAfter(fp).data.type != "payment")
         && nd.paidAmount is number && nd.paidAmount >= 0 && nd.paidAmount <= total
         && (
           (nd.paidAmount == 0 && nd.paymentStatus == "unpaid")
@@ -503,7 +530,8 @@ service cloud.firestore {
         && nd.lastPaymentAt == request.time
         && (
           nd.paymentStatus == "paid"
-            ? (od.get("paymentStatus", "") == "paid" ? nd.paidAt == od.paidAt : nd.paidAt == request.time)
+            ? (od.get("paymentStatus", "") == "paid" && od.get("paidAmount", 0) >= total && od.get("paidAt", null) != null
+                ? nd.paidAt == od.paidAt : nd.paidAt == request.time)
             : nd.paidAt == null
         )
         && nd.lastPaymentAmount == getAfter(lp).data.amount
@@ -1125,6 +1153,12 @@ service cloud.firestore {
       // WORK52-2: 모든 역할의 신규 주문은 미수 상태로만 시작한다(회계·관리자 예외 없음).
       // 입금은 반드시 이벤트 원장 경로(입금 등록)로만 발생 → 생성 시 입금 완료 주문 직접 생성 차단.
       allow create: if arIsActiveUser()
+        && request.resource.data.get("invoiceStatus", "none") == "none"
+        && request.resource.data.get("invoiceIssuedAt", null) == null
+        && !request.resource.data.keys().hasAny([
+          "invoiceNumber", "invoiceDate", "invoiceSupply", "invoiceTax", "invoiceTotal",
+          "invoiceConfirmedAt", "invoiceConfirmedBy", "invoiceConfirmedByUid"
+        ])
         && !("paidAmount" in request.resource.data)
         && !("paidAt" in request.resource.data)
         && !("lastPaymentAmount" in request.resource.data)
@@ -1137,12 +1171,14 @@ service cloud.firestore {
       // WORK52-2/WORK61: 입금 요약은 회계 이벤트, 생산 필드는 생산 전용 검증을 반드시 통과한다.
       allow update: if arIsActiveUser()
         && (
-          (arIsFinanceStaff() && orderPaymentEventBound(orderId))
+          request.resource.data.diff(resource.data).affectedKeys().hasAny(orderInvoiceKeys())
+          ? orderInvoiceConfirmationValid()
+          : ((arIsFinanceStaff() && orderPaymentEventBound(orderId))
           || (
             request.resource.data.diff(resource.data).affectedKeys().hasAny(orderProductionGatedKeys())
               ? validOrderProductionUpdate()
               : !request.resource.data.diff(resource.data).affectedKeys().hasAny(orderPaymentGatedKeys())
-          )
+          ))
         );
       allow delete: if arIsAdmin();
 

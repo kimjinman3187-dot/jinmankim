@@ -410,8 +410,8 @@
                 const paid = getPaid(order);
                 const remaining = Math.max(0, total - paid);
                 if (isInvoiceWait(order)) { summary.invoiceWaitCount += 1; summary.invoiceWaitAmount += total; }
-                if (isInvoiceIssued(order) && order.paymentStatus !== 'paid' && remaining > 0) { summary.collectionWaitCount += 1; summary.collectionRemainAmount += remaining; }
-                if (order.paymentStatus === 'paid') { summary.completedCount += 1; summary.completedPaidAmount += paid || total; }
+                if (isInvoiceIssued(order) && remaining > 0) { summary.collectionWaitCount += 1; summary.collectionRemainAmount += remaining; }
+                if (order.paymentStatus === 'paid' && remaining === 0) { summary.completedCount += 1; summary.completedPaidAmount += paid || total; }
             });
             const pendingCount = orders.filter(order => order.status === 'pending').length;
             const productionCount = orders.filter(order => order.status === 'approved').length;

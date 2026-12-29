@@ -393,10 +393,10 @@ console.log('📦 firebase-shared.js 로드 완료');
         const meta = document.getElementById('pcFinanceCollectionWaitMeta');
         if (!tbody) return;
         const collectionBase = typeof window.yjExcludeTest === 'function' ? window.yjExcludeTest(collectionOrdersCache) : collectionOrdersCache; // WORK52-1 테스트 제외
-        const items = collectionBase.filter(o => window.yjIsInvoiceIssued(o) && o.paymentStatus !== 'paid').map(o => {
-            const total = window.yjGetAmount(o);
+        const items = collectionBase.filter(o => window.yjIsInvoiceIssued(o)).map(o => {
+            const total = window.getReceivableTotal(o);
             const paid = window.yjGetPaid(o);
-            return { o, total, paid, remaining: Math.max(0, total - paid) };
+            return { o, total, paid, remaining: window.getOutstandingAmount(o) };
         }).filter(item => item.remaining > 0).sort((a, b) => String(a.o.payDate || a.o.dueDate || '').localeCompare(String(b.o.payDate || b.o.dueDate || '')));
         if (meta) meta.textContent = `${items.length}건`;
         tbody.innerHTML = items.map(item => {
@@ -473,7 +473,7 @@ console.log('📦 firebase-shared.js 로드 완료');
         const meta = document.getElementById('pcFinanceCompletedMeta');
         if (!tbody) return;
         const completedBase = typeof window.yjExcludeTest === 'function' ? window.yjExcludeTest(completedOrdersCache) : completedOrdersCache; // WORK52-1 테스트 제외
-        const items = [...completedBase].filter(o => o.paymentStatus === 'paid').sort((a, b) => {
+        const items = [...completedBase].filter(o => o.paymentStatus === 'paid' && window.getOutstandingAmount(o) === 0).sort((a, b) => {
             const aDate = a.paymentConfirmedAt || a.paidAt || a.updatedAt || a.payDate || a.dueDate || '';
             const bDate = b.paymentConfirmedAt || b.paidAt || b.updatedAt || b.payDate || b.dueDate || '';
             return String(bDate).localeCompare(String(aDate));
@@ -481,7 +481,7 @@ console.log('📦 firebase-shared.js 로드 완료');
         if (meta) meta.textContent = `${items.length}건`;
         tbody.innerHTML = items.map(o => {
             const qty = Number(o.qty) || 0;
-            const total = window.yjGetAmount(o);
+            const total = window.getReceivableTotal(o);
             const paid = window.yjGetPaid(o) || total;
             const paidDate = window.yjDateText(o.paymentConfirmedAt || o.paidAt || o.updatedAt || o.payDate || o.dueDate);
             return `<tr class='hover:bg-green-500/5 transition-colors cursor-pointer' onclick="if(typeof selectRow==='function')selectRow(this, '${o.id}')"><td class='px-4 py-3 text-slate-400'>${paidDate}</td><td class='px-4 py-3 font-bold text-white'>${o.client || '-'}${typeof window.yjTestBadge === 'function' ? window.yjTestBadge(o) : ''}</td><td class='px-4 py-3 text-slate-400'><span class='text-white font-bold'>${window.yjGetProductName(o)}</span><br>${o.material || '-'}<br><span class='text-white font-bold'>${qty.toLocaleString()}장</span></td><td class='px-4 py-3 text-right font-black text-blue-400'>${window.yjFormatKRW(total)}</td><td class='px-4 py-3 text-right font-black text-green-400'>${window.yjFormatKRW(paid)}</td><td class='px-4 py-3 text-center'><div class='flex flex-col items-center gap-1.5'><span class='bg-green-500/10 text-green-400 border border-green-500/30 px-2 py-1 rounded text-[10px] font-black whitespace-nowrap'>입금완료</span><button onclick="window.openTradeStatement && window.openTradeStatement('${o.id}')" class='min-w-[88px] h-8 px-3 rounded-lg bg-[#0f1522] border border-[#334155] hover:border-blue-400 text-slate-300 hover:text-white text-[10px] font-black whitespace-nowrap leading-none inline-flex items-center justify-center transition-colors'>📄 거래명세서</button></div></td></tr>`;

@@ -14,6 +14,13 @@
   //        targetEvent:{eventId,type,amount}|null,  // 취소·정정 대상(트랜잭션 내 재조회 결과)
   //        markerExists:boolean }           // paymentEventActions/{targetEventId} 존재(중복 처리 판정)
   // 반환: { idempotent:true } | { idempotent:false, events:[{docId,data}], marker:{docId,data}|null, summary, total, after }
+  function receivableTotal(order) {
+    if (order.invoiceStatus === 'issued' && typeof order.invoiceTotal === 'number' && order.invoiceTotal > 0) {
+      return order.invoiceTotal;
+    }
+    return (Number(order.price) || 0) * (Number(order.qty) || 0);
+  }
+
   function computeLedgerOp(op, ctx) {
     op = op || {}; ctx = ctx || {};
     const o = ctx.order || {};
@@ -32,7 +39,7 @@
       throw new Error('불완전한 이전 처리(고아 입금 이벤트)가 감지되었습니다. 요청 ID를 관리자에게 전달하세요.');
     }
 
-    const total = (Number(o.price) || 0) * (Number(o.qty) || 0);
+    const total = receivableTotal(o);
     if (total <= 0) throw new Error('총 청구액을 확인할 수 없습니다.');
     const before = num(o.paidAmount);
 
@@ -72,6 +79,7 @@
     let after = before;
 
     if (op.kind === 'payment') {
+      if (o.paymentStatus === 'paid') throw new Error('이미 입금 완료 처리된 주문입니다.');
       const amt = Number(op.amount);
       if (!(amt > 0)) throw new Error('입금액은 0보다 커야 합니다.');
       if (before + amt > total) throw new Error('잔금을 초과했습니다.');
@@ -113,14 +121,14 @@
     summary.paymentStatus = after <= 0 ? 'unpaid' : (fully ? 'paid' : 'partial');
     summary.lastPaymentAmount = lastPaymentAmount;
     summary.lastPaymentAt = now;
-    summary.paidAt = fully ? (o.paidAt || now) : null;
+    summary.paidAt = fully ? (before >= total && o.paymentStatus === 'paid' && o.paidAt ? o.paidAt : now) : null;
     summary.firstOperationId = firstDocId; // 첫 이벤트 문서 id(=operationId) — Rules before 검증
     summary.lastOperationId = finalDocId;  // 최종 이벤트 문서 id — Rules after 검증
 
     return { idempotent: false, events: events, marker: marker, summary: summary, total: total, after: after };
   }
 
-  const api = { computeLedgerOp: computeLedgerOp };
+  const api = { computeLedgerOp, receivableTotal };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.YJPaymentLedger = api;
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));
