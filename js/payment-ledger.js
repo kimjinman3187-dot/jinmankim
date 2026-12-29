@@ -44,9 +44,10 @@
     const before = num(o.paidAmount);
 
     function mkEvent(docId, type, signedAmount, evBefore, evAfter) {
+      const paymentDetails = type === 'reversal' ? ctx.targetEvent : op;
       return { docId, data: {
         eventId: docId, operationId: docId, type: type, amount: signedAmount,
-        paymentDate: op.paymentDate || '', paymentMethod: op.paymentMethod || '',
+        paymentDate: paymentDetails.paymentDate || '', paymentMethod: paymentDetails.paymentMethod || '',
         senderName: op.senderName || '', reference: op.reference || '', memo: op.memo || '',
         targetEventId: op.targetEventId || '', reason: op.reason || '',
         actorUid: actor.uid, actorName: actor.name || '', actorRole: actor.role,
