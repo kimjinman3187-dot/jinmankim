@@ -489,6 +489,31 @@ body {
   font-weight: 800;
 }
 
+.yj-mobile-order-section-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-top: 12px;
+  margin-top: 10px;
+  border-top: 1px solid #e2e8f0;
+  color: #162231;
+  font-size: 14px;
+  letter-spacing: -0.02em;
+}
+
+.yj-mobile-order-section-title span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 7px;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 10px;
+  font-weight: 900;
+}
+
 @media (max-width: 768px) {
   #appMobile {
     background: #eef2f6 !important;
@@ -504,6 +529,35 @@ body {
     border: 1px solid #d9e1ea !important;
     border-radius: var(--yj-radius-lg) !important;
     box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06) !important;
+    gap: 12px !important;
+  }
+
+  #section-sales .yj-mobile-order-heading {
+    padding-bottom: 2px;
+  }
+
+  #section-sales .yj-mobile-order-section-title + .yj-field-label {
+    margin-top: 3px;
+  }
+
+  #section-sales .yj-mobile-order-card .yj-field-label {
+    margin-bottom: -5px;
+  }
+
+  #section-sales .yj-mobile-wood-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 15px;
+    border: 1px solid #9ab9d0 !important;
+    background: #f0f7fc !important;
+    color: #075985;
+    text-align: left;
+  }
+
+  #section-sales .yj-mobile-wood-button span {
+    font-size: 20px;
+    font-weight: 400;
   }
 
   #section-sales input,
@@ -539,8 +593,66 @@ body {
   }
 
   #section-sales .preview-container {
-    min-height: 150px;
+    min-height: 116px;
     background: #f8fafc !important;
+  }
+
+  #section-sales .yj-mobile-date-grid {
+    border-color: #d9e1ea !important;
+    background: #f8fafc !important;
+    box-shadow: none !important;
+  }
+
+  #section-sales .yj-mobile-date-grid label {
+    color: #475569 !important;
+  }
+
+  #section-sales .yj-mobile-order-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin: 0 -20px -20px;
+    padding: 10px 20px max(16px, env(safe-area-inset-bottom));
+    border-top: 1px solid #d9e1ea;
+    background: rgba(255, 255, 255, 0.97);
+    box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.08);
+  }
+
+  #section-sales .yj-mobile-order-card:focus-within .yj-mobile-order-actions {
+    position: static;
+  }
+
+  #section-sales .yj-mobile-order-actions .gradient-bg {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 !important;
+    margin: 0 0 8px !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: #334155 !important;
+    text-align: left;
+  }
+
+  #section-sales .yj-mobile-order-actions .gradient-bg > div:first-child {
+    margin: 0 !important;
+    opacity: 1 !important;
+    font-size: 12px;
+  }
+
+  #section-sales .yj-mobile-order-actions .gradient-bg > div:last-child {
+    color: #075985;
+    font-size: 22px;
+    font-style: normal;
+    white-space: nowrap;
+  }
+
+  #section-sales #btnSubmitOrder {
+    min-height: 52px;
+    padding: 10px 16px !important;
+    margin: 0 !important;
+    font-size: 15px;
   }
 
   #section-sales .gradient-bg {
@@ -569,6 +681,12 @@ body {
 
   #section-sales .yj-mobile-order-card {
     padding: 16px !important;
+  }
+
+  #section-sales .yj-mobile-order-actions {
+    margin: 0 -16px -16px;
+    padding-left: 16px;
+    padding-right: 16px;
   }
 }
 
